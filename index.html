@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodePet — 你的 AI 编程伙伴</title>
+<style>
+  :root {
+    --orange: #F97316;
+    --amber: #FBBF24;
+    --bg: #FFFBF5;
+    --dark: #1C120A;
+    --dark2: #2A1A0E;
+    --muted: #7C5C3E;
+    --border: rgba(249,115,22,0.14);
+    --card: #FFFFFF;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif; background:var(--bg); color:var(--dark); overflow-x:hidden; }
+
+  /* ── Nav ── */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 48px; height:60px;
+    background:rgba(255,251,245,0.88); backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:17px; color:var(--dark); text-decoration:none; }
+  .logo-mark {
+    width:30px; height:30px; border-radius:8px;
+    background:linear-gradient(135deg,var(--orange),var(--amber));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .logo-mark svg { width:16px; height:16px; fill:#fff; }
+  .nav-dl {
+    background:var(--dark); color:#fff; border:none; border-radius:9px;
+    padding:9px 20px; font-size:14px; font-weight:600; cursor:pointer;
+    text-decoration:none; display:flex; align-items:center; gap:7px;
+    transition:opacity .15s;
+  }
+  .nav-dl:hover { opacity:.85; }
+  .nav-dl svg { width:13px; height:13px; }
+
+  /* ── Hero ── */
+  .hero {
+    min-height:100vh; display:flex; align-items:center;
+    padding:100px 48px 72px; position:relative; overflow:hidden;
+  }
+  .hero-glow {
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 55% 55% at 65% 45%, rgba(251,191,36,.16) 0%, transparent 70%),
+      radial-gradient(ellipse 35% 45% at 80% 65%, rgba(249,115,22,.10) 0%, transparent 60%);
+  }
+  .hero-inner { position:relative; z-index:1; max-width:1200px; margin:0 auto; width:100%; display:flex; align-items:center; gap:72px; }
+  .hero-text { flex:1; }
+  .hero-eyebrow {
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:13px; font-weight:600; color:var(--orange);
+    border:1px solid rgba(249,115,22,.22); border-radius:100px;
+    padding:5px 14px; margin-bottom:26px;
+  }
+  .hero-eyebrow .dot { width:7px; height:7px; border-radius:50%; background:var(--orange); animation:blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+  h1 { font-size:clamp(38px,5vw,62px); font-weight:800; line-height:1.1; letter-spacing:-.03em; margin-bottom:22px; }
+  h1 em { font-style:normal; background:linear-gradient(135deg,var(--orange),var(--amber)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero-sub { font-size:17px; line-height:1.72; color:var(--muted); max-width:460px; margin-bottom:36px; }
+  .hero-btns { display:flex; align-items:center; gap:16px; }
+  .btn-primary {
+    background:linear-gradient(135deg,var(--orange),#EA580C); color:#fff;
+    border:none; border-radius:11px; padding:13px 26px;
+    font-size:15px; font-weight:700; cursor:pointer; text-decoration:none;
+    display:flex; align-items:center; gap:9px;
+    box-shadow:0 6px 22px rgba(249,115,22,.32);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(249,115,22,.42); }
+  .btn-ghost { color:var(--muted); font-size:14px; font-weight:500; text-decoration:none; display:flex; align-items:center; gap:6px; transition:color .2s; }
+  .btn-ghost:hover { color:var(--orange); }
+  .hero-caption { font-size:12.5px; color:var(--muted); opacity:.6; margin-top:14px; }
+
+  /* Desktop mockup */
+  .hero-visual { flex:0 0 500px; }
+  .mac-frame {
+    background:#1C1C1E; border-radius:14px; overflow:hidden;
+    box-shadow:0 36px 72px rgba(28,18,10,.28), 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .mac-bar { background:#2C2C2E; height:26px; display:flex; align-items:center; padding:0 12px; gap:6px; }
+  .dot-r { width:10px; height:10px; border-radius:50%; }
+  .mac-screen {
+    height:300px; position:relative; overflow:hidden;
+    background:linear-gradient(140deg,#1E0A3C 0%,#100020 50%,#0A0A0A 100%);
+  }
+  .mac-screen::before {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 30% 40%, rgba(251,191,36,.07) 0%, transparent 60%);
+  }
+
+  /* Floating panel in mockup */
+  .mock-panel {
+    position:absolute; left:14px; top:16px; width:195px;
+    background:rgba(18,18,22,.93); backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.09); border-radius:11px;
+    overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .mp-head { padding:9px 12px; border-bottom:1px solid rgba(255,255,255,.06); display:flex; align-items:center; justify-content:space-between; }
+  .mp-title { font-size:11px; font-weight:700; color:#E5E5EA; }
+  .mp-x { color:#48484A; font-size:10px; cursor:pointer; }
+  .mp-body { padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+  .mp-sess { }
+  .mp-sname { font-size:10px; color:#98989D; display:flex; align-items:center; gap:5px; margin-bottom:3px; }
+  .mp-sdot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .mp-bar { height:2.5px; background:rgba(255,255,255,.07); border-radius:2px; margin:3px 0 5px; overflow:hidden; }
+  .mp-fill { height:100%; border-radius:2px; transition:width .6s ease; }
+  .mp-todo { display:flex; align-items:center; gap:5px; padding:2px 0; }
+  .mp-todo-icon { font-size:9px; width:12px; }
+  .mp-todo-text { font-size:9.5px; color:#98989D; }
+  .mp-todo-text.cur { color:#E5E5EA; }
+  .mp-divider { height:1px; background:rgba(255,255,255,.05); margin:2px 0; }
+  .mp-activity { display:flex; align-items:center; gap:6px; padding:4px 0; }
+  .mp-activity-icon { color:#636366; font-size:9px; }
+  .mp-activity-text { font-size:9.5px; color:#636366; font-family:monospace; }
+
+  /* Floating cat */
+  .mock-cat { position:absolute; right:10px; bottom:10px; width:105px; height:105px; }
+  .mock-cat video, .mock-cat img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
+  .mock-badge {
+    position:absolute; top:-3px; right:-3px;
+    background:var(--orange); color:#fff;
+    width:17px; height:17px; border-radius:50%;
+    font-size:10px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid #1C1C1E;
+  }
+  .mock-cat-wrap { position:relative; width:105px; height:105px; }
+
+  /* Sparkles */
+  .sparkles { position:absolute; bottom:80px; right:30px; pointer-events:none; }
+  .sp { position:absolute; border-radius:50%; animation:sp-fall 2.2s ease-in infinite; }
+  .sp:nth-child(1){width:5px;height:5px;background:#FF6B6B;left:8px;top:0;animation-delay:0s}
+  .sp:nth-child(2){width:4px;height:4px;background:var(--amber);left:24px;top:-8px;animation-delay:.4s}
+  .sp:nth-child(3){width:5px;height:5px;background:#74b9ff;left:42px;top:4px;animation-delay:.7s}
+  .sp:nth-child(4){width:4px;height:4px;background:#00b894;left:16px;top:-16px;animation-delay:1s}
+  .sp:nth-child(5){width:4px;height:4px;background:var(--orange);left:52px;top:-4px;animation-delay:1.3s}
+  .sp:nth-child(6){width:3px;height:3px;background:#a29bfe;left:34px;top:-12px;animation-delay:1.6s}
+  @keyframes sp-fall { 0%{transform:translateY(0) rotate(0);opacity:1} 100%{transform:translateY(36px) rotate(180deg);opacity:0} }
+  @keyframes float-cat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+  .mock-cat-wrap { animation:float-cat 3.8s ease-in-out infinite; }
+
+  /* ── States Demo ── */
+  .states-section { background:var(--dark); padding:96px 48px; }
+  .states-inner { max-width:1100px; margin:0 auto; }
+  .states-heading { font-size:clamp(28px,3.5vw,44px); font-weight:800; letter-spacing:-.025em; color:#fff; margin-bottom:14px; }
+  .states-sub { font-size:16px; color:rgba(255,255,255,.45); margin-bottom:52px; max-width:480px; line-height:1.7; }
+
+  .states-layout { display:flex; gap:48px; align-items:flex-start; }
+  .states-tabs { flex:0 0 220px; display:flex; flex-direction:column; gap:6px; }
+  .state-tab {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 16px; border-radius:10px; cursor:pointer;
+    border:1px solid transparent; transition:all .2s;
+    background:transparent;
+  }
+  .state-tab:hover { background:rgba(255,255,255,.04); }
+  .state-tab.active { background:rgba(249,115,22,.12); border-color:rgba(249,115,22,.3); }
+  .state-tab-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .state-tab-icon svg { width:16px; height:16px; }
+  .state-tab-label { flex:1; }
+  .state-tab-label strong { display:block; font-size:13px; font-weight:600; color:#E5E5EA; }
+  .state-tab-label span { font-size:12px; color:#636366; }
+  .state-tab.active .state-tab-label strong { color:#fff; }
+  .state-tab.active .state-tab-label span { color:rgba(255,255,255,.5); }
+
+  .states-preview { flex:1; }
+  .state-desktop {
+    background:#1C1C1E; border-radius:12px; overflow:hidden;
+    box-shadow:0 24px 56px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .state-bar { background:#2C2C2E; height:24px; display:flex; align-items:center; padding:0 10px; gap:5px; }
+  .state-screen {
+    height:320px; position:relative; overflow:hidden;
+    background:linear-gradient(140deg,#1a0A30 0%,#0D0018 50%,#080808 100%);
+  }
+
+  /* Dynamic panel in states */
+  .dyn-panel {
+    position:absolute; left:14px; top:14px; width:200px;
+    background:rgba(16,16,20,.94); border:1px solid rgba(255,255,255,.08); border-radius:11px; overflow:hidden;
+    box-shadow:0 8px 28px rgba(0,0,0,.5);
+    transition:all .4s ease;
+  }
+  .dyn-panel-head { padding:9px 12px 8px; border-bottom:1px solid rgba(255,255,255,.05); display:flex; justify-content:space-between; align-items:center; }
+  .dyn-panel-title { font-size:11px; font-weight:700; color:#E5E5EA; }
+  .dyn-status-badge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:100px; }
+  .badge-thinking { background:rgba(253,203,110,.15); color:#fdcb6e; }
+  .badge-working  { background:rgba(116,185,255,.15); color:#74b9ff; }
+  .badge-waiting  { background:rgba(255,118,118,.15); color:#FF7676; }
+  .badge-done     { background:rgba(0,184,148,.15);   color:#00b894; }
+  .badge-idle     { background:rgba(99,99,99,.15);    color:#636366; }
+  .dyn-panel-body { padding:10px 12px; }
+
+  /* Pet in states demo */
+  .state-pet-wrap { position:absolute; right:12px; bottom:12px; width:115px; height:115px; animation:float-cat 3.8s ease-in-out infinite; }
+  .state-pet { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 6px 20px rgba(0,0,0,.5)); }
+  .state-badge {
+    position:absolute; top:0; right:0;
+    font-size:18px; line-height:1; background:rgba(18,18,22,.8);
+    border-radius:8px; padding:3px 5px;
+  }
+
+  /* ── Features ── */
+  .features-section { padding:96px 48px; }
+  .feat-inner { max-width:1100px; margin:0 auto; }
+  .feat-heading { font-size:clamp(28px,3.5vw,44px); font-weight:800; letter-spacing:-.025em; color:var(--dark); margin-bottom:14px; }
+  .feat-sub { font-size:16px; color:var(--muted); line-height:1.7; max-width:480px; margin-bottom:52px; }
+  .feat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .feat-card {
+    background:var(--card); border:1px solid var(--border); border-radius:18px; padding:26px;
+    transition:transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .feat-card:hover { transform:translateY(-3px); box-shadow:0 10px 36px rgba(249,115,22,.09); border-color:rgba(249,115,22,.28); }
+  .feat-icon {
+    width:44px; height:44px; border-radius:12px; margin-bottom:16px;
+    background:linear-gradient(135deg,rgba(249,115,22,.1),rgba(251,191,36,.1));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .feat-icon svg { width:20px; height:20px; stroke:var(--orange); stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .feat-card h3 { font-size:15px; font-weight:700; color:var(--dark); margin-bottom:7px; }
+  .feat-card p { font-size:13.5px; color:var(--muted); line-height:1.65; }
+
+  /* ── Settings Showcase ── */
+  .settings-section { background:linear-gradient(135deg,#FFF8EE,#FFF3DC); padding:96px 48px; }
+  .settings-inner { max-width:1100px; margin:0 auto; display:flex; gap:72px; align-items:center; }
+  .settings-text { flex:1; }
+  .settings-text h2 { font-size:clamp(26px,3vw,40px); font-weight:800; letter-spacing:-.025em; color:var(--dark); margin-bottom:14px; line-height:1.2; }
+  .settings-text p { font-size:15px; color:var(--muted); line-height:1.72; margin-bottom:10px; }
+  .settings-list { margin-top:20px; display:flex; flex-direction:column; gap:10px; }
+  .settings-item { display:flex; align-items:flex-start; gap:10px; }
+  .settings-item-icon { width:22px; height:22px; border-radius:6px; background:linear-gradient(135deg,var(--orange),var(--amber)); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .settings-item-icon svg { width:11px; height:11px; stroke:#fff; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .settings-item p { font-size:14px; color:var(--muted); line-height:1.6; }
+  .settings-visual { flex:0 0 420px; }
+
+  /* Settings panel mockup */
+  .settings-mock {
+    background:#1C1C1E; border-radius:14px; overflow:hidden;
+    box-shadow:0 28px 60px rgba(28,18,10,.22), 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .sm-bar { background:#2C2C2E; height:26px; display:flex; align-items:center; padding:0 12px; gap:6px; }
+  .sm-body { display:flex; height:340px; }
+  .sm-sidebar { width:120px; background:rgba(255,255,255,.03); border-right:1px solid rgba(255,255,255,.06); padding:12px 8px; display:flex; flex-direction:column; gap:3px; }
+  .sm-nav-item { padding:7px 10px; border-radius:7px; font-size:11px; color:#636366; cursor:pointer; }
+  .sm-nav-item.active { background:rgba(249,115,22,.15); color:var(--orange); font-weight:600; }
+  .sm-content { flex:1; padding:16px; overflow:auto; }
+  .sm-section-title { font-size:10px; font-weight:700; color:#636366; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+
+  /* Avatar slots */
+  .avatar-slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .av-slot {
+    border:1.5px dashed rgba(255,255,255,.12); border-radius:10px;
+    padding:10px; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer;
+    transition:border-color .2s;
+  }
+  .av-slot:hover { border-color:rgba(249,115,22,.4); }
+  .av-slot.filled { border-style:solid; border-color:rgba(249,115,22,.3); }
+  .av-slot-thumb { width:40px; height:40px; border-radius:7px; object-fit:cover; }
+  .av-slot-thumb-empty { width:40px; height:40px; border-radius:7px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; }
+  .av-slot-thumb-empty svg { width:16px; height:16px; stroke:#48484A; stroke-width:1.5; fill:none; }
+  .av-slot-label { font-size:9px; color:#636366; text-align:center; }
+  .av-slot.filled .av-slot-label { color:rgba(255,255,255,.5); }
+  .sm-size-row { display:flex; gap:6px; margin-top:12px; }
+  .sm-size-btn { flex:1; padding:5px; border-radius:6px; font-size:10px; color:#636366; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); cursor:pointer; text-align:center; }
+  .sm-size-btn.active { background:rgba(249,115,22,.15); color:var(--orange); border-color:rgba(249,115,22,.3); }
+
+  /* Usage strip in settings */
+  .sm-usage { margin-top:14px; background:rgba(255,255,255,.04); border-radius:9px; padding:10px 12px; }
+  .sm-usage-row { display:flex; justify-content:space-between; margin-bottom:3px; }
+  .sm-usage-label { font-size:10px; color:#636366; }
+  .sm-usage-val { font-size:10px; color:#E5E5EA; font-weight:600; }
+  .sm-usage-bar { height:3px; background:rgba(255,255,255,.07); border-radius:2px; margin-top:6px; overflow:hidden; }
+  .sm-usage-fill { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--orange),var(--amber)); }
+
+  /* ── Download CTA ── */
+  .cta-section { background:linear-gradient(135deg,var(--orange),#EA580C,#C2410C); padding:96px 48px; text-align:center; }
+  .cta-section h2 { font-size:clamp(28px,4vw,48px); font-weight:800; color:#fff; margin-bottom:14px; letter-spacing:-.025em; }
+  .cta-section p { font-size:17px; color:rgba(255,255,255,.72); margin-bottom:38px; }
+  .btn-white {
+    background:#fff; color:var(--orange); border:none; border-radius:12px;
+    padding:15px 34px; font-size:16px; font-weight:800; cursor:pointer;
+    text-decoration:none; display:inline-flex; align-items:center; gap:9px;
+    box-shadow:0 8px 28px rgba(0,0,0,.18);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-white:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(0,0,0,.26); }
+  .btn-white svg { width:15px; height:15px; }
+  .cta-note { font-size:13px; color:rgba(255,255,255,.5); margin-top:18px; }
+
+  /* ── Footer ── */
+  footer { background:var(--dark2); padding:28px 48px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer p { font-size:13px; color:rgba(255,255,255,.35); }
+  footer a { color:rgba(251,191,36,.7); text-decoration:none; font-size:13px; }
+  footer a:hover { color:var(--amber); }
+
+  /* ── Scroll reveal ── */
+  .reveal { opacity:0; transform:translateY(24px); transition:opacity .55s ease, transform .55s ease; }
+  .reveal.in { opacity:1; transform:none; }
+  .reveal:nth-child(2){transition-delay:.08s}
+  .reveal:nth-child(3){transition-delay:.16s}
+  .reveal:nth-child(4){transition-delay:.24s}
+  .reveal:nth-child(5){transition-delay:.32s}
+  .reveal:nth-child(6){transition-delay:.40s}
+
+  /* ── Responsive ── */
+  @media(max-width:960px){
+    nav { padding:0 24px; }
+    .hero { padding:90px 24px 60px; }
+    .hero-inner { flex-direction:column; gap:40px; }
+    .hero-visual { flex:none; width:100%; max-width:420px; }
+    .states-section,.features-section,.settings-section { padding:72px 24px; }
+    .states-layout { flex-direction:column; }
+    .states-tabs { flex-direction:row; flex:none; width:100%; overflow-x:auto; gap:8px; }
+    .state-tab { flex-shrink:0; }
+    .feat-grid { grid-template-columns:repeat(2,1fr); }
+    .settings-inner { flex-direction:column; }
+    .settings-visual { flex:none; width:100%; }
+    .cta-section { padding:72px 24px; }
+    footer { padding:24px; flex-direction:column; align-items:flex-start; }
+  }
+  @media(max-width:560px){
+    .feat-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+    </div>
+    CodePet
+  </a>
+  <a href="#download" class="nav-dl">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    下载 Mac 版
+  </a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow"><span class="dot"></span>适配 Claude Code · 实时同步</div>
+      <h1>让 AI 干活时，<br><em>陪你等着</em></h1>
+      <p class="hero-sub">CodePet 把 Claude Code 的任务进度搬到桌面上——你一眼就能看到 AI 在做什么，完成时还会庆祝一下。</p>
+      <div class="hero-btns">
+        <a href="#download" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          免费下载
+        </a>
+        <a href="#states" class="btn-ghost">看它怎么工作
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+      <p class="hero-caption">macOS · Apple Silicon · 免费使用</p>
+    </div>
+
+    <div class="hero-visual">
+      <div class="mac-frame">
+        <div class="mac-bar">
+          <div class="dot-r" style="background:#FF5F57"></div>
+          <div class="dot-r" style="background:#FFBD2E"></div>
+          <div class="dot-r" style="background:#27C840"></div>
+        </div>
+        <div class="mac-screen">
+          <div class="mock-panel">
+            <div class="mp-head"><span class="mp-title">任务总览</span><span class="mp-x">✕</span></div>
+            <div class="mp-body">
+              <div class="mp-sess">
+                <div class="mp-sname"><span class="mp-sdot" style="background:#74b9ff"></span>做一个记账 App</div>
+                <div class="mp-bar"><div class="mp-fill" style="width:50%;background:linear-gradient(90deg,#74b9ff,#a29bfe)"></div></div>
+                <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">竞品分析</span></div>
+                <div class="mp-todo"><span class="mp-todo-icon">🔧</span><span class="mp-todo-text cur">产品功能设计</span></div>
+                <div class="mp-todo"><span class="mp-todo-icon">⬜</span><span class="mp-todo-text">开发</span></div>
+              </div>
+              <div class="mp-divider"></div>
+              <div class="mp-sess">
+                <div class="mp-sname"><span class="mp-sdot" style="background:#00b894"></span>修复登录 bug</div>
+                <div class="mp-bar"><div class="mp-fill" style="width:100%;background:linear-gradient(90deg,#00b894,#00cec9)"></div></div>
+                <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">已全部完成</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="position:absolute;right:12px;bottom:12px;">
+            <div class="mock-cat-wrap">
+              <img src="assets/cat_work.webp" alt="CodePet" class="mock-cat" style="width:105px;height:105px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))">
+              <div class="mock-badge">2</div>
+            </div>
+          </div>
+          <div class="sparkles">
+            <div class="sp"></div><div class="sp"></div><div class="sp"></div>
+            <div class="sp"></div><div class="sp"></div><div class="sp"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- States demo -->
+<section class="states-section" id="states">
+  <div class="states-inner">
+    <h2 class="states-heading">5 种状态，实时联动</h2>
+    <p class="states-sub">桌宠动画和任务面板始终保持同步——AI 在做什么，你一眼就能看出来。</p>
+
+    <div class="states-layout">
+      <div class="states-tabs" id="stateTabs">
+        <div class="state-tab active" data-state="working">
+          <div class="state-tab-icon" style="background:rgba(116,185,255,.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#74b9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="state-tab-label"><strong>工作中</strong><span>AI 正在执行任务</span></div>
+        </div>
+        <div class="state-tab" data-state="thinking">
+          <div class="state-tab-icon" style="background:rgba(253,203,110,.1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fdcb6e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="state-tab-label"><strong>思考中</strong><span>收到指令，开始分析</span></div>
+        </div>
+        <div class="state-tab" data-state="waiting">
+          <div class="state-tab-icon" style="background:rgba(255,118,118,.1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FF7676" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="state-tab-label"><strong>等待确认</strong><span>需要你授权操作</span></div>
+        </div>
+        <div class="state-tab" data-state="done">
+          <div class="state-tab-icon" style="background:rgba(0,184,148,.1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00b894" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="state-tab-label"><strong>全部完成</strong><span>任务结束，庆祝一下</span></div>
+        </div>
+        <div class="state-tab" data-state="idle">
+          <div class="state-tab-icon" style="background:rgba(99,99,99,.1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="state-tab-label"><strong>待机</strong><span>没有 AI 活动</span></div>
+        </div>
+      </div>
+
+      <div class="states-preview">
+        <div class="state-desktop">
+          <div class="state-bar">
+            <div class="dot-r" style="background:#FF5F57"></div>
+            <div class="dot-r" style="background:#FFBD2E"></div>
+            <div class="dot-r" style="background:#27C840"></div>
+          </div>
+          <div class="state-screen" id="stateScreen">
+            <!-- Dynamic panel -->
+            <div class="dyn-panel" id="dynPanel">
+              <div class="dyn-panel-head">
+                <span class="dyn-panel-title">任务总览</span>
+                <span class="dyn-status-badge badge-working" id="dynBadge">工作中</span>
+              </div>
+              <div class="dyn-panel-body" id="dynBody">
+                <div class="mp-sess">
+                  <div class="mp-sname"><span class="mp-sdot" style="background:#74b9ff"></span>做一个记账 App</div>
+                  <div class="mp-bar"><div class="mp-fill" style="width:50%;background:linear-gradient(90deg,#74b9ff,#a29bfe)"></div></div>
+                  <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">竞品分析</span></div>
+                  <div class="mp-todo"><span class="mp-todo-icon">🔧</span><span class="mp-todo-text cur">产品功能设计</span></div>
+                  <div class="mp-todo"><span class="mp-todo-icon">⬜</span><span class="mp-todo-text">开发</span></div>
+                </div>
+              </div>
+            </div>
+            <!-- Pet -->
+            <div class="state-pet-wrap" id="statePet">
+              <video id="petVideo" class="state-pet" autoplay loop muted playsinline style="display:block">
+                <source src="assets/cat_work.webp" type="image/webp">
+              </video>
+              <img id="petImg" class="state-pet" src="assets/cat_work.webp" style="display:none">
+              <div class="state-badge" id="stateBadge">⚙️</div>
+            </div>
+            <!-- Done sparkles (hidden by default) -->
+            <div class="sparkles" id="doneSparkles" style="display:none">
+              <div class="sp"></div><div class="sp"></div><div class="sp"></div>
+              <div class="sp"></div><div class="sp"></div><div class="sp"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section" id="features">
+  <div class="feat-inner">
+    <h2 class="feat-heading">所有你需要的，<br>一眼看完</h2>
+    <p class="feat-sub">不复杂，就是把 AI 的工作状态变得可见。</p>
+    <div class="feat-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><polyline points="13 2 13 9 20 9"/><polygon points="22 12 13 2 2 2 2 22 22 22 22 12"/></svg>
+        </div>
+        <h3>实时任务同步</h3>
+        <p>Claude Code 每完成一步，面板立刻更新。清楚看到 AI 在第几步、还剩几步。</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h3>多会话管理</h3>
+        <p>同时开多个 Claude Code 窗口，统一显示在同一个面板里，角标提示活跃会话数。</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        </div>
+        <h3>兜底操作展示</h3>
+        <p>没有 TodoWrite 清单时，实时显示当前工具调用——Bash 命令、读取文件、网络请求一一呈现。</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>完全本地，不联网</h3>
+        <p>不读屏、不截图、不调无障碍 API，只接收 AI 工具的推送，所有数据留在本地。</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        </div>
+        <h3>Token 用量统计</h3>
+        <p>面板底部可展开查看今天及近 5 小时的输入输出 Token 数，来自本地 JSONL 日志，仅供参考。</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+        </div>
+        <h3>双提示音</h3>
+        <p>任务完成和请求权限各自独立音效，风格不同，不看屏幕也能区分是"完成了"还是"需要确认"。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Settings showcase -->
+<section class="settings-section" id="customize">
+  <div class="settings-inner">
+    <div class="settings-text">
+      <h2>换上你自己的<br>专属形象</h2>
+      <p>5 个状态槽位，每个都能替换成你自己的图片或视频。不喜欢猫？换成你喜欢的任何东西。</p>
+      <div class="settings-list">
+        <div class="settings-item">
+          <div class="settings-item-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <p>支持 PNG、WEBP、GIF、MP4、MOV，透明背景均可</p>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <p>S / M / L / XL 四档尺寸，拖到你喜欢的任意位置</p>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <p>设置页一键复制 Hook 配置，粘贴到 Claude Code 配置文件即接入</p>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <p>配置和素材存于 <code style="font-size:12px;background:rgba(0,0,0,.06);padding:2px 6px;border-radius:4px">~/.codepet/</code>，卸载干净不留残留</p>
+        </div>
+      </div>
+    </div>
+    <div class="settings-visual reveal">
+      <div class="settings-mock">
+        <div class="sm-bar">
+          <div class="dot-r" style="background:#FF5F57"></div>
+          <div class="dot-r" style="background:#FFBD2E"></div>
+          <div class="dot-r" style="background:#27C840"></div>
+        </div>
+        <div class="sm-body">
+          <div class="sm-sidebar">
+            <div class="sm-nav-item active">形象配置</div>
+            <div class="sm-nav-item">展示内容</div>
+            <div class="sm-nav-item">连接状态</div>
+          </div>
+          <div class="sm-content">
+            <div class="sm-section-title">状态槽位</div>
+            <div class="avatar-slots">
+              <div class="av-slot filled">
+                <img src="assets/cat_sleep.mp4" class="av-slot-thumb" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="display:none">
+                <div class="av-slot-thumb-empty" style="display:flex;background:rgba(249,115,22,.08)">
+                  <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="av-slot-label" style="color:rgba(249,115,22,.8)">休眠中 ✓</span>
+              </div>
+              <div class="av-slot filled">
+                <div class="av-slot-thumb-empty" style="display:flex;background:rgba(253,203,110,.08)">
+                  <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="av-slot-label" style="color:rgba(253,203,110,.8)">思考中 ✓</span>
+              </div>
+              <div class="av-slot filled">
+                <div class="av-slot-thumb-empty" style="display:flex;background:rgba(116,185,255,.08)">
+                  <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="av-slot-label" style="color:rgba(116,185,255,.8)">工作中 ✓</span>
+              </div>
+              <div class="av-slot filled">
+                <div class="av-slot-thumb-empty" style="display:flex;background:rgba(0,184,148,.08)">
+                  <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="av-slot-label" style="color:rgba(0,184,148,.8)">完成时 ✓</span>
+              </div>
+              <div class="av-slot">
+                <div class="av-slot-thumb-empty">
+                  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <span class="av-slot-label">等待中</span>
+              </div>
+              <div class="av-slot" style="border-style:solid;border-color:rgba(249,115,22,.25);background:rgba(249,115,22,.04)">
+                <div class="av-slot-thumb-empty" style="background:rgba(249,115,22,.1);border-radius:7px">
+                  <svg viewBox="0 0 24 24" style="stroke:var(--orange)"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <span class="av-slot-label" style="color:var(--orange)">点击上传</span>
+              </div>
+            </div>
+            <div class="sm-section-title" style="margin-top:14px">显示尺寸</div>
+            <div class="sm-size-row">
+              <div class="sm-size-btn">S</div>
+              <div class="sm-size-btn active">M</div>
+              <div class="sm-size-btn">L</div>
+              <div class="sm-size-btn">XL</div>
+            </div>
+            <div class="sm-usage">
+              <div class="sm-usage-row"><span class="sm-usage-label">近 5 小时 Token</span><span class="sm-usage-val">128.4K</span></div>
+              <div class="sm-usage-row"><span class="sm-usage-label">今天合计</span><span class="sm-usage-val">512.1K</span></div>
+              <div class="sm-usage-bar"><div class="sm-usage-fill" style="width:62%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="download">
+  <h2>现在就装上它</h2>
+  <p>免费使用 · macOS Apple Silicon · 已通过 Apple 公证</p>
+  <a href="https://github.com/chocpink123/codepet-releases/releases/download/v0.1.0/CodePet_0.1.0_aarch64.dmg" class="btn-white" download>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    下载 CodePet v0.1.0
+  </a>
+  <p class="cta-note">需要 macOS 13+ · Apple Silicon (M1/M2/M3/M4) · 需配合 Claude Code 使用</p>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>CodePet · 为 Claude Code 用户打造</p>
+  <div style="display:flex;gap:20px">
+    <a href="https://github.com/chocpink123/codepet-releases/releases">更新日志</a>
+    <a href="https://claude.ai/code">Claude Code</a>
+  </div>
+</footer>
+
+<script>
+// ── States demo ──
+const stateData = {
+  working: {
+    badge: '工作中', badgeClass: 'badge-working', petBadge: '⚙️',
+    petSrc: 'assets/cat_work.webp', isVideo: false,
+    panel: `<div class="mp-sess">
+      <div class="mp-sname"><span class="mp-sdot" style="background:#74b9ff"></span>做一个记账 App</div>
+      <div class="mp-bar"><div class="mp-fill" style="width:50%;background:linear-gradient(90deg,#74b9ff,#a29bfe)"></div></div>
+      <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">竞品分析</span></div>
+      <div class="mp-todo"><span class="mp-todo-icon">🔧</span><span class="mp-todo-text cur">产品功能设计</span></div>
+      <div class="mp-todo"><span class="mp-todo-icon">⬜</span><span class="mp-todo-text">开发</span></div>
+    </div>`,
+    showSparkles: false
+  },
+  thinking: {
+    badge: '思考中', badgeClass: 'badge-thinking', petBadge: '💡',
+    petSrc: 'assets/cat_think.mp4', isVideo: true,
+    panel: `<div class="mp-sess">
+      <div class="mp-sname"><span class="mp-sdot" style="background:#fdcb6e"></span>修复样式问题</div>
+      <div class="mp-activity"><span class="mp-activity-icon">•</span><span class="mp-activity-text">正在分析问题…</span></div>
+    </div>`,
+    showSparkles: false
+  },
+  waiting: {
+    badge: '等待确认', badgeClass: 'badge-waiting', petBadge: '❗',
+    petSrc: 'assets/cat_wait.mp4', isVideo: true,
+    panel: `<div class="mp-sess">
+      <div class="mp-sname"><span class="mp-sdot" style="background:#FF7676"></span>提交代码</div>
+      <div class="mp-activity"><span class="mp-activity-icon">•</span><span class="mp-activity-text">$ git push origin main</span></div>
+      <div style="margin-top:6px;padding:5px 7px;background:rgba(255,118,118,.1);border:1px solid rgba(255,118,118,.2);border-radius:7px;font-size:9.5px;color:#FF7676">需要你确认此操作</div>
+    </div>`,
+    showSparkles: false
+  },
+  done: {
+    badge: '已完成', badgeClass: 'badge-done', petBadge: '🎉',
+    petSrc: 'assets/cat_done.mp4', isVideo: true,
+    panel: `<div class="mp-sess">
+      <div class="mp-sname"><span class="mp-sdot" style="background:#00b894"></span>做一个记账 App</div>
+      <div class="mp-bar"><div class="mp-fill" style="width:100%;background:linear-gradient(90deg,#00b894,#00cec9)"></div></div>
+      <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">竞品分析</span></div>
+      <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">产品功能设计</span></div>
+      <div class="mp-todo"><span class="mp-todo-icon">✅</span><span class="mp-todo-text">开发</span></div>
+    </div>`,
+    showSparkles: true
+  },
+  idle: {
+    badge: '待机', badgeClass: 'badge-idle', petBadge: '💤',
+    petSrc: 'assets/cat_sleep.mp4', isVideo: true,
+    panel: `<div style="padding:16px 0;text-align:center">
+      <div style="font-size:11px;color:#48484A;margin-bottom:4px">今日暂无活动</div>
+      <div style="font-size:10px;color:#3A3A3C">启动 Claude Code 后自动同步</div>
+    </div>`,
+    showSparkles: false
+  }
+};
+
+function switchState(state) {
+  const d = stateData[state];
+  // badge
+  const badge = document.getElementById('dynBadge');
+  badge.textContent = d.badge;
+  badge.className = 'dyn-status-badge ' + d.badgeClass;
+  // body
+  document.getElementById('dynBody').innerHTML = d.panel;
+  // pet
+  const video = document.getElementById('petVideo');
+  const img = document.getElementById('petImg');
+  if (d.isVideo) {
+    video.style.display = 'block'; img.style.display = 'none';
+    video.src = d.petSrc; video.load(); video.play().catch(()=>{});
+  } else {
+    video.style.display = 'none'; img.style.display = 'block';
+    img.src = d.petSrc;
+  }
+  document.getElementById('stateBadge').textContent = d.petBadge;
+  document.getElementById('doneSparkles').style.display = d.showSparkles ? 'block' : 'none';
+}
+
+document.getElementById('stateTabs').addEventListener('click', e => {
+  const tab = e.target.closest('[data-state]');
+  if (!tab) return;
+  document.querySelectorAll('.state-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  switchState(tab.dataset.state);
+});
+
+// Init
+switchState('working');
+
+// ── Scroll reveal ──
+const obs = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }),
+  { threshold: 0.1 }
+);
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
